@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { AssetSymbol } from "./markets";
 import { fetchPrices, PriceState, PriceQuote } from "./prices";
 import { setMarks } from "./useAppState";
@@ -37,7 +37,6 @@ function emit() {
 
 function subscribe(cb: () => void) {
   listeners.add(cb);
-  ensurePolling();
   return () => listeners.delete(cb);
 }
 
@@ -79,6 +78,14 @@ export interface UsePricesResult extends PriceState {
 
 export function usePrices(): UsePricesResult {
   const s = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+  // Start polling in an effect, NOT during render/subscribe: the first
+  // fetch resolving mid-hydration changed the ticker text (skeleton →
+  // price) while React was still hydrating and threw hydration error #418.
+  // Effects run after hydration commits, so the first tick can only update
+  // the UI post-hydration.
+  useEffect(() => {
+    ensurePolling();
+  }, []);
   return { ...s, refetch: load };
 }
 
