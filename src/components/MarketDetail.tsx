@@ -183,7 +183,7 @@ export default function MarketDetail({ market, markPrice, markStatus, lastUpdate
           <div className="rounded-lg border border-border bg-panel2 p-3">
             <div className="mb-1 flex items-center justify-between text-xs text-muted">
               <span>Depth — YES price vs net outstanding YES shares (LMSR, b={pool.b})</span>
-              <span className="font-mono text-[11px]">qYES {pool.qYes.toFixed(0)} · qNO {pool.qNo.toFixed(0)}</span>
+              <span className="whitespace-nowrap font-mono text-[11px]">qYES {pool.qYes.toFixed(0)} · qNO {pool.qNo.toFixed(0)}</span>
             </div>
             <DepthChart
               points={curve}

@@ -89,7 +89,7 @@ export default function PerpsPage() {
         aria-hidden="true"
         width={800}
         height={360}
-        className="h-28 w-full rounded-xl border border-border object-cover object-top"
+        className="h-36 w-full rounded-xl border border-border object-cover object-center"
       />
 
       {/* Ticker strip */}

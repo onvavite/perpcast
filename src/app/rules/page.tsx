@@ -30,7 +30,7 @@ export default function RulesPage() {
           <span className="font-mono text-warn">LAST KNOWN</span> badge when
           feeds are unreachable and last-known prices are being shown
           (dimmed, with the time of the last update). When no price was ever
-          received, the ticker shows \u2014 and trading is paused.
+          received, the ticker shows — and trading is paused.
         </p>
       </section>
 
