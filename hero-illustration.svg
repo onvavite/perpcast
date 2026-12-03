@@ -1,0 +1,166 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" width="1200" height="640" role="img" aria-label="PerpCast hero — prediction market probability curve meeting a perps terminal">
+  <defs>
+    <linearGradient id="h-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0d1117"/>
+      <stop offset="1" stop-color="#07090f"/>
+    </linearGradient>
+    <linearGradient id="h-blue" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#4f7cff"/>
+      <stop offset="1" stop-color="#7a5cff"/>
+    </linearGradient>
+    <linearGradient id="h-sol" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#9945ff"/>
+      <stop offset="1" stop-color="#14f195"/>
+    </linearGradient>
+    <linearGradient id="h-area" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4f7cff" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#4f7cff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="h-yes" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#16c784"/>
+      <stop offset="1" stop-color="#0e9f6e"/>
+    </linearGradient>
+    <radialGradient id="h-glowB" cx="0.25" cy="0.2" r="0.6">
+      <stop offset="0" stop-color="#4f7cff" stop-opacity="0.32"/>
+      <stop offset="1" stop-color="#4f7cff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="h-glowG" cx="0.85" cy="0.85" r="0.55">
+      <stop offset="0" stop-color="#14f195" stop-opacity="0.20"/>
+      <stop offset="1" stop-color="#14f195" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="h-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0 H0 V40" fill="none" stroke="#4f7cff" stroke-opacity="0.07" stroke-width="1"/>
+      <circle cx="0" cy="0" r="1" fill="#4f7cff" fill-opacity="0.14"/>
+    </pattern>
+    <filter id="h-blur" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="10"/>
+    </filter>
+    <clipPath id="h-chartClip"><rect x="80" y="110" width="720" height="330" rx="12"/></clipPath>
+  </defs>
+
+  <!-- ===== backdrop ===== -->
+  <rect width="1200" height="640" fill="url(#h-bg)"/>
+  <rect width="1200" height="640" fill="url(#h-grid)"/>
+  <rect width="1200" height="640" fill="url(#h-glowB)"/>
+  <rect width="1200" height="640" fill="url(#h-glowG)"/>
+
+  <!-- ===== left : chart panel ===== -->
+  <g>
+    <rect x="64" y="88" width="752" height="380" rx="16" fill="#0d1117" fill-opacity="0.92" stroke="#1c2330"/>
+    <!-- panel header -->
+    <circle cx="92" cy="116" r="4" fill="#ea3943" opacity="0.8"/>
+    <circle cx="108" cy="116" r="4" fill="#f5a524" opacity="0.8"/>
+    <circle cx="124" cy="116" r="4" fill="#16c784" opacity="0.8"/>
+    <text x="148" y="121" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="13" letter-spacing="0.08em" fill="#8b93a7">SOL / USD — LMSR PROBABILITY</text>
+    <text x="788" y="121" text-anchor="end" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="13" font-weight="700" fill="#16c784">68.4% YES</text>
+
+    <!-- chart area -->
+    <g clip-path="url(#h-chartClip)">
+      <!-- horizontal guides -->
+      <g stroke="#1c2330" stroke-width="1">
+        <line x1="80" y1="180" x2="800" y2="180"/><line x1="80" y1="260" x2="800" y2="260"/>
+        <line x1="80" y1="340" x2="800" y2="340"/><line x1="80" y1="420" x2="800" y2="420"/>
+      </g>
+      <!-- candlesticks, rising then consolidating -->
+      <g stroke-linecap="round" opacity="0.9">
+        <line x1="120" y1="330" x2="120" y2="400" stroke="#16c784" stroke-width="2"/>
+        <rect x="112" y="348" width="16" height="34" rx="2" fill="#16c784"/>
+        <line x1="168" y1="310" x2="168" y2="385" stroke="#16c784" stroke-width="2"/>
+        <rect x="160" y="326" width="16" height="36" rx="2" fill="#16c784"/>
+        <line x1="216" y1="330" x2="216" y2="392" stroke="#ea3943" stroke-width="2"/>
+        <rect x="208" y="344" width="16" height="30" rx="2" fill="#ea3943"/>
+        <line x1="264" y1="285" x2="264" y2="360" stroke="#16c784" stroke-width="2"/>
+        <rect x="256" y="300" width="16" height="36" rx="2" fill="#16c784"/>
+        <line x1="312" y1="255" x2="312" y2="335" stroke="#16c784" stroke-width="2"/>
+        <rect x="304" y="272" width="16" height="38" rx="2" fill="#16c784"/>
+        <line x1="360" y1="270" x2="360" y2="330" stroke="#ea3943" stroke-width="2"/>
+        <rect x="352" y="282" width="16" height="28" rx="2" fill="#ea3943"/>
+        <line x1="408" y1="225" x2="408" y2="300" stroke="#16c784" stroke-width="2"/>
+        <rect x="400" y="240" width="16" height="36" rx="2" fill="#16c784"/>
+        <line x1="456" y1="205" x2="456" y2="280" stroke="#16c784" stroke-width="2"/>
+        <rect x="448" y="220" width="16" height="34" rx="2" fill="#16c784"/>
+        <line x1="504" y1="225" x2="504" y2="285" stroke="#ea3943" stroke-width="2"/>
+        <rect x="496" y="238" width="16" height="28" rx="2" fill="#ea3943"/>
+        <line x1="552" y1="195" x2="552" y2="260" stroke="#16c784" stroke-width="2"/>
+        <rect x="544" y="210" width="16" height="30" rx="2" fill="#16c784"/>
+      </g>
+      <!-- LMSR probability area + curve -->
+      <path d="M80 400 C 180 380, 260 350, 340 300 S 480 230, 560 205 S 700 165, 800 150 L800 440 L80 440 Z" fill="url(#h-area)"/>
+      <path d="M80 400 C 180 380, 260 350, 340 300 S 480 230, 560 205 S 700 165, 800 150" fill="none" stroke="url(#h-blue)" stroke-width="3" stroke-linecap="round"/>
+      <!-- dotted forecast extension -->
+      <path d="M600 195 C 660 175, 720 160, 780 148" fill="none" stroke="#14f195" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="0.1 8"/>
+      <circle cx="780" cy="148" r="5" fill="#14f195"/>
+      <circle cx="780" cy="148" r="10" fill="none" stroke="#14f195" stroke-width="1.2" opacity="0.45"/>
+      <!-- strike line -->
+      <line x1="600" y1="110" x2="600" y2="440" stroke="#f5a524" stroke-width="1.5" stroke-dasharray="5 5" opacity="0.8"/>
+      <text x="608" y="130" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="11" letter-spacing="0.06em" fill="#f5a524">STRIKE $240</text>
+    </g>
+    <!-- axis labels -->
+    <text x="80" y="462" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="11" fill="#8b93a7">0%</text>
+    <text x="392" y="462" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="11" fill="#8b93a7">50%</text>
+    <text x="772" y="462" text-anchor="end" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="11" fill="#8b93a7">100%</text>
+  </g>
+
+  <!-- ===== right : YES / NO market card ===== -->
+  <g>
+    <rect x="848" y="88" width="288" height="380" rx="16" fill="#0d1117" fill-opacity="0.95" stroke="#1c2330"/>
+    <text x="872" y="122" font-family="'Inter', system-ui, sans-serif" font-size="15" font-weight="700" fill="#f2f4f8">SOL above $240?</text>
+    <text x="872" y="142" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="11" fill="#8b93a7">EXPIRES DEC 31 · LMSR b=100</text>
+    <!-- probability split bar -->
+    <rect x="872" y="162" width="240" height="14" rx="7" fill="#ea3943" opacity="0.9"/>
+    <rect x="872" y="162" width="164" height="14" rx="7" fill="url(#h-yes)"/>
+    <text x="872" y="198" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="12" font-weight="700" fill="#16c784">YES 68.4¢</text>
+    <text x="1112" y="198" text-anchor="end" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="12" font-weight="700" fill="#ea3943">NO 31.6¢</text>
+    <!-- depth mini-bars -->
+    <g font-family="'JetBrains Mono', ui-monospace, monospace" font-size="10" fill="#8b93a7">
+      <text x="872" y="228">BID DEPTH</text>
+      <rect x="872" y="236" width="190" height="8" rx="4" fill="#16c784" opacity="0.75"/>
+      <rect x="872" y="250" width="150" height="8" rx="4" fill="#16c784" opacity="0.5"/>
+      <rect x="872" y="264" width="110" height="8" rx="4" fill="#16c784" opacity="0.3"/>
+      <text x="872" y="296">ASK DEPTH</text>
+      <rect x="872" y="304" width="140" height="8" rx="4" fill="#ea3943" opacity="0.75"/>
+      <rect x="872" y="318" width="100" height="8" rx="4" fill="#ea3943" opacity="0.5"/>
+      <rect x="872" y="332" width="70" height="8" rx="4" fill="#ea3943" opacity="0.3"/>
+    </g>
+    <!-- hedge chip -->
+    <rect x="872" y="356" width="240" height="56" rx="12" fill="#4f7cff" fill-opacity="0.10" stroke="#4f7cff" stroke-opacity="0.5"/>
+    <path d="M888 384 l6 6 10 -12" fill="none" stroke="#4f7cff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="912" y="378" font-family="'Inter', system-ui, sans-serif" font-size="12" font-weight="700" fill="#f2f4f8">Hedge suggested</text>
+    <text x="912" y="398" font-family="'JetBrains Mono', ui-monospace, monospace" font-size="11" fill="#8b93a7">SHORT 2.4 SOL · 5x · $1,180</text>
+    <!-- CTA -->
+    <rect x="872" y="428" width="240" height="28" rx="8" fill="#4f7cff"/>
+    <text x="992" y="446" text-anchor="middle" font-family="'Inter', system-ui, sans-serif" font-size="12" font-weight="700" fill="#ffffff">Buy YES — 68.4¢</text>
+  </g>
+
+  <!-- ===== bottom ticker strip ===== -->
+  <g>
+    <rect x="64" y="500" width="1072" height="72" rx="16" fill="#0d1117" fill-opacity="0.9" stroke="#1c2330"/>
+    <g font-family="'JetBrains Mono', ui-monospace, monospace" font-size="14">
+      <text x="96" y="530" fill="#8b93a7">SOL</text>
+      <text x="96" y="556" font-weight="700" fill="#f2f4f8">$238.42</text>
+      <text x="190" y="556" font-weight="700" fill="#16c784">+2.41%</text>
+      <line x1="280" y1="516" x2="280" y2="556" stroke="#1c2330"/>
+      <text x="312" y="530" fill="#8b93a7">BTC</text>
+      <text x="312" y="556" font-weight="700" fill="#f2f4f8">$97,842</text>
+      <text x="420" y="556" font-weight="700" fill="#ea3943">−0.83%</text>
+      <line x1="512" y1="516" x2="512" y2="556" stroke="#1c2330"/>
+      <text x="544" y="530" fill="#8b93a7">ETH</text>
+      <text x="544" y="556" font-weight="700" fill="#f2f4f8">$3,412.07</text>
+      <text x="652" y="556" font-weight="700" fill="#16c784">+1.18%</text>
+      <line x1="744" y1="516" x2="744" y2="556" stroke="#1c2330"/>
+      <text x="776" y="530" fill="#8b93a7">PAPER BALANCE</text>
+      <text x="776" y="556" font-weight="700" fill="#4f7cff">$10,000.00 USDC</text>
+      <rect x="1000" y="520" width="104" height="30" rx="15" fill="#16c784" fill-opacity="0.12" stroke="#16c784" stroke-opacity="0.5"/>
+      <circle cx="1018" cy="535" r="4" fill="#16c784"/>
+      <text x="1030" y="540" font-size="11" font-weight="700" fill="#16c784">LIVE</text>
+    </g>
+  </g>
+
+  <!-- ===== floating chips ===== -->
+  <g font-family="'JetBrains Mono', ui-monospace, monospace" font-size="11" font-weight="700">
+    <rect x="560" y="60" width="150" height="26" rx="13" fill="#11151d" stroke="#1c2330"/>
+    <text x="635" y="77" text-anchor="middle" fill="#14f195">20x ISOLATED</text>
+    <rect x="180" y="470" width="170" height="26" rx="13" fill="#11151d" stroke="#1c2330"/>
+    <text x="265" y="487" text-anchor="middle" fill="#f5a524">RESOLVES ON-CHAIN</text>
+  </g>
+</svg>
