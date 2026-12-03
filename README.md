@@ -56,8 +56,12 @@ npm run build    # static export → out/
 npm run start    # serve the production build
 ```
 
-Deploy: push to GitHub and enable GitHub Pages on the `out/` directory (or any
-static host).
+Deploy: GitHub Pages serves the `gh-pages` branch (source: branch `gh-pages`,
+root). A push to `main` does NOT deploy anything. After `npm run build`,
+push the `out/` contents to `gh-pages` (via a worktree) with a `.nojekyll`
+file at the root so `_next/` assets are served, then wait for the
+`pages build and deployment` run to succeed. `out/` itself is gitignored
+and must never be committed on `main`.
 
 ## Architecture
 

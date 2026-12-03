@@ -4,10 +4,11 @@ import { useMemo } from "react";
 import Link from "next/link";
 import { AssetSymbol, seedMarkets, isExpired, formatUsd, formatPct } from "@/lib/markets";
 import { useAppState } from "@/lib/useAppState";
-import { usePrices, priceOf } from "@/lib/usePrices";
+import { usePrices, priceOf, priceStatus } from "@/lib/usePrices";
 import { unrealizedPnl } from "@/lib/perps";
 import { marketPrices } from "@/lib/trading";
 import { HistoryEntry } from "@/lib/storage";
+import { PriceValue } from "@/components/ui";
 
 function HistoryRow({ h }: { h: HistoryEntry }) {
   const ts = new Date(h.ts).toLocaleString();
@@ -87,7 +88,7 @@ function HistoryRow({ h }: { h: HistoryEntry }) {
 
 export default function PortfolioPage() {
   const { state, update } = useAppState();
-  const { quotes } = usePrices();
+  const { quotes, stale, loading } = usePrices();
 
   const markets = useMemo(
     () => [...seedMarkets(), ...state.customMarkets],
@@ -110,8 +111,13 @@ export default function PortfolioPage() {
   }[];
 
   const perpPositions = state.perpPositions.map((p) => {
-    const mark = priceOf(quotes, p.symbol as AssetSymbol);
-    return { p, mark, upnl: unrealizedPnl(p, mark) };
+    const markRaw = priceOf(quotes, p.symbol as AssetSymbol);
+    return {
+      p,
+      mark: markRaw,
+      markStatus: priceStatus({ quotes, stale, loading }, p.symbol as AssetSymbol),
+      upnl: unrealizedPnl(p, markRaw ?? 0),
+    };
   });
 
   const predPnl = predPositions.reduce((a, x) => a + x.pnl, 0);
@@ -125,9 +131,9 @@ export default function PortfolioPage() {
       {/* Summary cards */}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-xl border border-border bg-panel p-4">
-          <div className="text-xs text-muted">Paper balance</div>
-          <div className="mt-1 font-mono text-2xl font-bold text-white">{formatUsd(state.balance)}</div>
-          <div className="text-[11px] text-muted">10,000 USDC start</div>
+          <div className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted">Paper balance</div>
+          <div className="mt-1 font-display text-[32px] font-bold leading-none text-white">{formatUsd(state.balance)}</div>
+          <div className="mt-1 text-[11px] text-muted">10,000 USDC start</div>
         </div>
         <div className="rounded-xl border border-border bg-panel p-4">
           <div className="text-xs text-muted">Prediction MTM PnL</div>
@@ -229,7 +235,7 @@ export default function PortfolioPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {perpPositions.map(({ p, mark, upnl }) => (
+                  {perpPositions.map(({ p, mark, markStatus, upnl }) => (
                     <tr key={p.id} className="border-b border-border/60">
                       <td className="px-4 py-2 font-mono font-semibold text-white">{p.symbol}</td>
                       <td className={`px-3 py-2 font-mono ${p.side === "long" ? "text-up" : "text-down"}`}>
@@ -237,7 +243,9 @@ export default function PortfolioPage() {
                       </td>
                       <td className="px-3 py-2 text-right font-mono">{p.size}</td>
                       <td className="px-3 py-2 text-right font-mono">{formatUsd(p.entryPrice)}</td>
-                      <td className="px-3 py-2 text-right font-mono">{formatUsd(mark)}</td>
+                      <td className="px-3 py-2 text-right font-mono tabular-nums">
+                        <PriceValue value={mark} status={markStatus} />
+                      </td>
                       <td className={`px-3 py-2 text-right font-mono ${upnl >= 0 ? "text-up" : "text-down"}`}>
                         {upnl >= 0 ? "+" : ""}
                         {formatUsd(upnl)}

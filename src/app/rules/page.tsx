@@ -2,7 +2,7 @@ export default function RulesPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <div className="rounded-xl border border-border bg-panel p-6">
-        <h1 className="text-2xl font-bold text-white">Resolution rules</h1>
+        <h1 className="font-display text-2xl font-bold text-white">Resolution rules</h1>
         <p className="mt-2 text-sm leading-relaxed text-muted">
           PerpCast is deterministic by design. Every market resolves the same
           way, every time, with no discretion.
@@ -10,7 +10,7 @@ export default function RulesPage() {
       </div>
 
       <section className="rounded-xl border border-border bg-panel p-6">
-        <h2 className="text-lg font-semibold text-white">1. What a market is</h2>
+        <h2 className="flex items-baseline gap-3 font-display text-lg font-semibold text-white"><span className="font-mono text-sm font-bold text-accent">01</span>What a market is</h2>
         <p className="mt-2 text-sm leading-relaxed text-muted">
           Each prediction market is a binary YES/NO event on a crypto price:
           &ldquo;Will <em>{"{asset}"}</em> close above <em>{"{strike}"}</em> at{" "}
@@ -22,18 +22,20 @@ export default function RulesPage() {
       </section>
 
       <section className="rounded-xl border border-border bg-panel p-6">
-        <h2 className="text-lg font-semibold text-white">2. The oracle price</h2>
+        <h2 className="flex items-baseline gap-3 font-display text-lg font-semibold text-white"><span className="font-mono text-sm font-bold text-accent">02</span>The oracle price</h2>
         <p className="mt-2 text-sm leading-relaxed text-muted">
           The underlying price comes from the same live feed used everywhere in
           the app: CoinGecko&apos;s public price API, with Binance public REST as
           a fallback, refreshing every 30 seconds. The header ticker shows a{" "}
-          <span className="font-mono text-yellow-400">STALE</span> badge when
-          feeds are unreachable and last-known prices are being shown.
+          <span className="font-mono text-warn">LAST KNOWN</span> badge when
+          feeds are unreachable and last-known prices are being shown
+          (dimmed, with the time of the last update). When no price was ever
+          received, the ticker shows \u2014 and trading is paused.
         </p>
       </section>
 
       <section className="rounded-xl border border-border bg-panel p-6">
-        <h2 className="text-lg font-semibold text-white">3. Resolution</h2>
+        <h2 className="flex items-baseline gap-3 font-display text-lg font-semibold text-white"><span className="font-mono text-sm font-bold text-accent">03</span>Resolution</h2>
         <div className="mt-3 space-y-3 text-sm leading-relaxed text-muted">
           <p>
             <span className="font-semibold text-slate-200">Winner:</span> at the
@@ -59,7 +61,7 @@ export default function RulesPage() {
       </section>
 
       <section className="rounded-xl border border-border bg-panel p-6">
-        <h2 className="text-lg font-semibold text-white">4. LMSR pricing (prediction markets)</h2>
+        <h2 className="flex items-baseline gap-3 font-display text-lg font-semibold text-white"><span className="font-mono text-sm font-bold text-accent">04</span>LMSR pricing (prediction markets)</h2>
         <p className="mt-2 font-mono text-xs leading-relaxed text-slate-300">
           C(q) = b · ln(e^(qYes/b) + e^(qNo/b))
         </p>
@@ -72,7 +74,7 @@ export default function RulesPage() {
       </section>
 
       <section className="rounded-xl border border-border bg-panel p-6">
-        <h2 className="text-lg font-semibold text-white">5. Perpetuals</h2>
+        <h2 className="flex items-baseline gap-3 font-display text-lg font-semibold text-white"><span className="font-mono text-sm font-bold text-accent">05</span>Perpetuals</h2>
         <div className="mt-2 space-y-2 text-sm leading-relaxed text-muted">
           <p>
             Linear USDC-margined perpetuals on SOL, BTC and ETH with isolated
@@ -93,7 +95,7 @@ export default function RulesPage() {
       </section>
 
       <section className="rounded-xl border border-border bg-panel p-6">
-        <h2 className="text-lg font-semibold text-white">6. Paper money</h2>
+        <h2 className="flex items-baseline gap-3 font-display text-lg font-semibold text-white"><span className="font-mono text-sm font-bold text-accent">06</span>Paper money</h2>
         <p className="mt-2 text-sm leading-relaxed text-muted">
           You start with 10,000 paper USDC shared across prediction markets and
           perp margin. Everything — balance, positions, market pool state,

@@ -29,7 +29,9 @@ const CACHE_KEY = "perpcast:price-cache";
 const REFRESH_MS = 30_000;
 
 // Last-resort static prices used only if both APIs fail AND no cache exists.
-const FALLBACK_PRICES: Record<AssetSymbol, number> = {
+// They are NEVER displayed as live prices: fetchPrices flags them
+// source "fallback" and the UI renders "—" (offline) instead (DESIGN.md §5).
+export const FALLBACK_PRICES: Record<AssetSymbol, number> = {
   SOL: 180,
   BTC: 95000,
   ETH: 3600,
@@ -96,6 +98,10 @@ export interface PriceState {
   /** true when the freshest quote is older than 2 refresh cycles. */
   stale: boolean;
   source: "live" | "degraded" | "offline";
+  /** ms epoch of the freshest non-fallback quote (0 when none was ever seen). */
+  lastUpdatedAt: number;
+  /** true until the first fetch attempt has resolved (loading skeleton state). */
+  loading: boolean;
 }
 
 /**
@@ -154,5 +160,5 @@ export async function fetchPrices(): Promise<PriceState> {
   }
   writePriceCache(toCache);
 
-  return { quotes, stale, source };
+  return { quotes, stale, source, lastUpdatedAt: newest, loading: false };
 }

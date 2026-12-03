@@ -16,10 +16,13 @@ import {
   marketPrices,
 } from "@/lib/trading";
 import { useAppState } from "@/lib/useAppState";
-import { suggestHedge, notional } from "@/lib/perps";
+import { suggestHedge } from "@/lib/perps";
 import { PredictionPosition } from "@/lib/storage";
 import DepthChart from "./DepthChart";
 import Link from "next/link";
+import { PriceValue, ProbabilityBar, FeedBadge } from "@/components/ui";
+import { IconClock, IconHedge, IconYes, IconNo } from "@/components/icons";
+import type { PriceStatus } from "@/lib/usePrices";
 
 function timeLeft(expiry: string): string {
   const ms = new Date(expiry).getTime() - Date.now();
@@ -31,11 +34,13 @@ function timeLeft(expiry: string): string {
 
 interface Props {
   market: PredictionMarket;
-  markPrice: number; // current underlying price
+  markPrice: number | null; // current underlying price (null = no usable quote)
+  markStatus: PriceStatus;
+  lastUpdatedAt?: number;
   onClose?: () => void;
 }
 
-export default function MarketDetail({ market, markPrice, onClose }: Props) {
+export default function MarketDetail({ market, markPrice, markStatus, lastUpdatedAt, onClose }: Props) {
   const { state, update } = useAppState();
   const [shares, setShares] = useState("10");
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -46,6 +51,7 @@ export default function MarketDetail({ market, markPrice, onClose }: Props) {
   const curve = useMemo(() => depthCurve(pool, 60, 300), [pool.qYes, pool.qNo, pool.b]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const expired = isExpired(market);
+  const feedDown = markPrice === null;
   const numShares = parseFloat(shares) || 0;
   const buyYesCost = numShares > 0 ? costToBuyYes(pool, numShares) : 0;
   const buyNoCost = numShares > 0 ? costToBuyNo(pool, numShares) : 0;
@@ -79,6 +85,7 @@ export default function MarketDetail({ market, markPrice, onClose }: Props) {
   }
 
   function resolve() {
+    if (markPrice === null) return;
     setMsg(null);
     let res: { ok: boolean; error?: string } = { ok: false };
     update((prev) => {
@@ -93,14 +100,14 @@ export default function MarketDetail({ market, markPrice, onClose }: Props) {
     );
   }
 
-  const pctToStrike = markPrice > 0 ? ((markPrice - market.strike) / market.strike) * 100 : 0;
+  const pctToStrike = markPrice !== null ? ((markPrice - market.strike) / market.strike) * 100 : 0;
 
   return (
     <div className="rounded-xl border border-border bg-panel">
       <div className="flex items-start justify-between gap-4 border-b border-border p-5">
         <div>
-          <div className="flex items-center gap-2">
-            <span className="rounded bg-panel2 px-2 py-0.5 font-mono text-xs text-accent">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="rounded bg-panel2 px-2 py-0.5 font-mono text-xs font-semibold text-accent">
               {market.asset}
             </span>
             {market.custom && (
@@ -108,9 +115,15 @@ export default function MarketDetail({ market, markPrice, onClose }: Props) {
                 custom
               </span>
             )}
-            <span className="font-mono text-xs text-muted">{timeLeft(market.expiry)}</span>
+            <span className="flex items-center gap-1 font-mono text-xs text-muted">
+              <IconClock size={12} />
+              {timeLeft(market.expiry)}
+            </span>
+            <span className="font-mono text-xs text-muted">
+              EXPIRES {new Date(market.expiry).toUTCString().slice(5, 16).toUpperCase()} · LMSR b={pool.b}
+            </span>
           </div>
-          <h2 className="mt-2 text-lg font-bold text-white">{market.title}</h2>
+          <h2 className="mt-2 font-display text-lg font-bold text-white">{market.title}</h2>
           <p className="mt-1 text-sm text-muted">
             Resolves YES if {market.asset} closes strictly above{" "}
             <span className="font-mono text-slate-200">{formatUsd(market.strike, market.strike < 100 ? 2 : 0)}</span>{" "}
@@ -120,7 +133,8 @@ export default function MarketDetail({ market, markPrice, onClose }: Props) {
         {onClose && (
           <button
             onClick={onClose}
-            className="rounded border border-border px-2 py-1 text-xs text-muted hover:text-white"
+            aria-label="Close detail"
+            className="rounded border border-border px-2 py-1 text-xs text-muted transition hover:text-white"
           >
             ✕
           </button>
@@ -130,30 +144,39 @@ export default function MarketDetail({ market, markPrice, onClose }: Props) {
       <div className="grid gap-5 p-5 lg:grid-cols-5">
         {/* Left: prices + chart */}
         <div className="space-y-4 lg:col-span-3">
+          <ProbabilityBar yes={probs.yes} />
+
           <div className="grid grid-cols-3 gap-3">
             <div className="rounded-lg border border-border bg-panel2 p-3">
-              <div className="text-xs text-muted">YES price</div>
-              <div className="font-mono text-xl text-up">{formatPct(probs.yes)}</div>
+              <div className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted">YES price</div>
+              <div className="mt-1 font-mono text-xl font-bold tabular-nums text-up">{formatPct(probs.yes)}</div>
               <div className="text-[11px] text-muted">implied probability</div>
             </div>
             <div className="rounded-lg border border-border bg-panel2 p-3">
-              <div className="text-xs text-muted">NO price</div>
-              <div className="font-mono text-xl text-down">{formatPct(probs.no)}</div>
+              <div className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted">NO price</div>
+              <div className="mt-1 font-mono text-xl font-bold tabular-nums text-down">{formatPct(probs.no)}</div>
               <div className="text-[11px] text-muted">implied probability</div>
             </div>
             <div className="rounded-lg border border-border bg-panel2 p-3">
-              <div className="text-xs text-muted">{market.asset} spot</div>
-              <div className="font-mono text-xl text-white">{formatUsd(markPrice)}</div>
-              <div className={`text-[11px] ${pctToStrike >= 0 ? "text-up" : "text-down"}`}>
-                {pctToStrike >= 0 ? "+" : ""}
-                {pctToStrike.toFixed(2)}% vs strike
+              <div className="flex items-center justify-between">
+                <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted">{market.asset} spot</span>
+                <FeedBadge status={markStatus} lastUpdatedAt={lastUpdatedAt} compact />
+              </div>
+              <div className="mt-1 font-mono text-xl font-bold tabular-nums">
+                <PriceValue value={markPrice} status={markStatus} />
+              </div>
+              <div className={`text-[11px] ${markPrice === null ? "text-muted" : pctToStrike >= 0 ? "text-up" : "text-down"}`}>
+                {markPrice === null
+                  ? "price unavailable"
+                  : `${pctToStrike >= 0 ? "+" : ""}${pctToStrike.toFixed(2)}% vs strike`}
               </div>
             </div>
           </div>
 
           <div className="rounded-lg border border-border bg-panel2 p-3">
-            <div className="mb-1 text-xs text-muted">
-              Depth — YES price vs net outstanding YES shares (LMSR, b={pool.b})
+            <div className="mb-1 flex items-center justify-between text-xs text-muted">
+              <span>Depth — YES price vs net outstanding YES shares (LMSR, b={pool.b})</span>
+              <span className="font-mono text-[11px]">qYES {pool.qYes.toFixed(0)} · qNO {pool.qNo.toFixed(0)}</span>
             </div>
             <DepthChart
               points={curve}
@@ -164,8 +187,8 @@ export default function MarketDetail({ market, markPrice, onClose }: Props) {
 
           {/* Positions */}
           {positions.length > 0 && (
-            <div className="rounded-lg border border-border">
-              <div className="border-b border-border px-3 py-2 text-xs font-semibold uppercase text-muted">
+            <div className="overflow-hidden rounded-lg border border-border">
+              <div className="border-b border-border px-3 py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">
                 Your positions
               </div>
               <table className="w-full text-sm">
@@ -187,10 +210,10 @@ export default function MarketDetail({ market, markPrice, onClose }: Props) {
                         <td className={`px-3 py-1.5 font-mono ${p.side === "yes" ? "text-up" : "text-down"}`}>
                           {p.side.toUpperCase()}
                         </td>
-                        <td className="px-3 py-1.5 text-right font-mono">{p.shares.toFixed(2)}</td>
-                        <td className="px-3 py-1.5 text-right font-mono">{formatUsd(p.costBasis / p.shares)}</td>
-                        <td className="px-3 py-1.5 text-right font-mono">{formatUsd(mtm)}</td>
-                        <td className={`px-3 py-1.5 text-right font-mono ${pnl >= 0 ? "text-up" : "text-down"}`}>
+                        <td className="px-3 py-1.5 text-right font-mono tabular-nums">{p.shares.toFixed(2)}</td>
+                        <td className="px-3 py-1.5 text-right font-mono tabular-nums">{formatUsd(p.costBasis / p.shares)}</td>
+                        <td className="px-3 py-1.5 text-right font-mono tabular-nums">{formatUsd(mtm)}</td>
+                        <td className={`px-3 py-1.5 text-right font-mono tabular-nums ${pnl >= 0 ? "text-up" : "text-down"}`}>
                           {pnl >= 0 ? "+" : ""}
                           {formatUsd(pnl)}
                         </td>
@@ -204,25 +227,44 @@ export default function MarketDetail({ market, markPrice, onClose }: Props) {
 
           {/* Hedge panel */}
           {positions.map((p) => {
-            const h = suggestHedge(p.side, p.shares, markPrice);
-            if (!h) return null;
+            const h = markPrice === null ? null : suggestHedge(p.side, p.shares, markPrice);
+            const paused = markPrice === null || markStatus === "stale";
             return (
               <div
                 key={`hedge-${p.id}`}
-                className="rounded-lg border border-accent/30 bg-accent/5 p-3 text-sm"
+                className="rounded-xl border border-accent/50 bg-accent/10 p-4 text-sm"
               >
-                <div className="text-xs font-semibold uppercase text-accent">
-                  Hedge suggestion — {p.side.toUpperCase()} {p.shares.toFixed(1)} shares
+                <div className="flex items-center gap-2 text-accent">
+                  <IconHedge size={20} />
+                  <span className="font-semibold text-white">Hedge suggested</span>
+                  <span className="font-mono text-xs text-muted">
+                    {p.side.toUpperCase()} {p.shares.toFixed(1)} shares
+                  </span>
                 </div>
-                <p className="mt-1 text-muted">
-                  Short the delta with a{" "}
-                  <Link href="/perps/" className="text-accent hover:underline">
-                    {h.side} {h.size.toFixed(1)} {market.asset}
-                  </Link>{" "}
-                  perp at ~{h.leverage}x (notional {formatUsd(h.notionalUsd)}).
-                  A {p.side === "yes" ? "YES" : "NO"} share is a binary claim on {market.asset};
-                  the perp offsets directional moves while keeping event convexity.
-                </p>
+                {paused ? (
+                  <p className="mt-2 text-warn">
+                    Hedge paused — live price unavailable
+                    {markStatus === "stale" ? " (last known price shown, feed unreachable)" : ""}.
+                  </p>
+                ) : h ? (
+                  <p className="mt-2 text-muted">
+                    Short the delta with a{" "}
+                    <span className="font-mono text-slate-200">
+                      {h.side} {h.size.toFixed(1)} {market.asset} · ~{h.leverage}x · {formatUsd(h.notionalUsd)}
+                    </span>
+                    . A {p.side === "yes" ? "YES" : "NO"} share is a binary claim on {market.asset};
+                    the perp offsets directional moves while keeping event convexity.
+                  </p>
+                ) : null}
+                {!paused && h && (
+                  <Link
+                    href="/perps/"
+                    className="mt-3 inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white transition hover:brightness-110"
+                  >
+                    <IconHedge size={16} />
+                    Apply hedge
+                  </Link>
+                )}
               </div>
             );
           })}
@@ -231,7 +273,10 @@ export default function MarketDetail({ market, markPrice, onClose }: Props) {
         {/* Right: trade box */}
         <div className="space-y-3 lg:col-span-2">
           <div className="rounded-lg border border-border bg-panel2 p-4">
-            <div className="text-xs font-semibold uppercase text-muted">Trade</div>
+            <div className="flex items-center justify-between">
+              <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">Trade</span>
+              {feedDown && <FeedBadge status={markStatus} lastUpdatedAt={lastUpdatedAt} compact />}
+            </div>
             <label className="mt-3 block text-xs text-muted">
               Shares
               <input
@@ -240,45 +285,53 @@ export default function MarketDetail({ market, markPrice, onClose }: Props) {
                 step="any"
                 value={shares}
                 onChange={(e) => setShares(e.target.value)}
-                className="mt-1 w-full rounded border border-border bg-panel px-3 py-2 font-mono text-sm text-white focus:border-accent focus:outline-none"
+                className="input mt-1 font-mono"
               />
             </label>
             <div className="mt-3 grid grid-cols-2 gap-2">
               <button
-                disabled={expired || buyYesCost > state.balance}
+                disabled={expired || feedDown || buyYesCost > state.balance}
                 onClick={() => trade("yes", "buy")}
-                className="rounded bg-up/90 py-2 text-sm font-semibold text-black transition hover:bg-up disabled:cursor-not-allowed disabled:opacity-40"
+                className="btn-up"
               >
+                <IconYes size={16} />
                 Buy YES · {formatUsd(buyYesCost)}
               </button>
               <button
-                disabled={expired || buyNoCost > state.balance}
+                disabled={expired || feedDown || buyNoCost > state.balance}
                 onClick={() => trade("no", "buy")}
-                className="rounded bg-down/90 py-2 text-sm font-semibold text-black transition hover:bg-down disabled:cursor-not-allowed disabled:opacity-40"
+                className="btn-down"
               >
+                <IconNo size={16} />
                 Buy NO · {formatUsd(buyNoCost)}
               </button>
               <button
-                disabled={expired || !posFor("yes") || numShares > (posFor("yes")?.shares ?? 0)}
+                disabled={expired || feedDown || !posFor("yes") || numShares > (posFor("yes")?.shares ?? 0)}
                 onClick={() => trade("yes", "sell")}
-                className="rounded border border-up/50 py-2 text-sm font-semibold text-up transition hover:bg-up/10 disabled:cursor-not-allowed disabled:opacity-40"
+                className="rounded-lg border border-up/50 py-2 text-sm font-semibold text-up transition hover:bg-up/10 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 Sell YES
               </button>
               <button
-                disabled={expired || !posFor("no") || numShares > (posFor("no")?.shares ?? 0)}
+                disabled={expired || feedDown || !posFor("no") || numShares > (posFor("no")?.shares ?? 0)}
                 onClick={() => trade("no", "sell")}
-                className="rounded border border-down/50 py-2 text-sm font-semibold text-down transition hover:bg-down/10 disabled:cursor-not-allowed disabled:opacity-40"
+                className="rounded-lg border border-down/50 py-2 text-sm font-semibold text-down transition hover:bg-down/10 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 Sell NO
               </button>
             </div>
+            {feedDown && (
+              <p className="mt-3 text-xs text-warn">
+                Trading paused — price feed unreachable. Your positions and balance are unchanged.
+              </p>
+            )}
             {expired && (
               <button
+                disabled={feedDown}
                 onClick={resolve}
-                className="mt-3 w-full rounded border border-accent bg-accent/10 py-2 text-sm font-semibold text-accent transition hover:bg-accent/20"
+                className="mt-3 w-full rounded-lg border border-accent bg-accent/10 py-2 text-sm font-semibold text-accent transition hover:bg-accent/20 disabled:cursor-not-allowed disabled:opacity-40"
               >
-                Resolve market ({market.asset} = {formatUsd(markPrice)})
+                Resolve market ({market.asset} = {markPrice !== null ? formatUsd(markPrice) : "—"})
               </button>
             )}
             {msg && (
@@ -291,8 +344,8 @@ export default function MarketDetail({ market, markPrice, onClose }: Props) {
           </div>
 
           <div className="rounded-lg border border-border bg-panel2 p-4 text-xs text-muted">
-            <div className="font-semibold uppercase text-slate-300">Pool state</div>
-            <div className="mt-2 grid grid-cols-2 gap-2 font-mono">
+            <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-300">Pool state</div>
+            <div className="mt-2 grid grid-cols-2 gap-2 font-mono tabular-nums">
               <div>qYES = {pool.qYes.toFixed(2)}</div>
               <div>qNO = {pool.qNo.toFixed(2)}</div>
               <div>b = {pool.b}</div>

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Hedge">
+  <path d="M12 22 s8 -3.5 8 -10 V5 l-8 -3 -8 3 v7 c0 6.5 8 10 8 10 Z"/>
+  <path d="M7 12 h6 M13 9.5 L15.5 12 L13 14.5"/>
+  <path d="M17 16 h-6 M11 13.5 L8.5 16 L11 18.5"/>
+</svg>

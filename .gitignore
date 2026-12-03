@@ -4,3 +4,8 @@ out/
 *.tsbuildinfo
 next-env.d.ts
 .DS_Store
+
+.claude/
+.claude-ref/
+.claude-mission-*.md
+run-tests.tmp.mjs

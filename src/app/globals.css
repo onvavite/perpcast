@@ -6,8 +6,35 @@
   color-scheme: dark;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   background: #07090f;
+  color: #f2f4f8;
+  font-family: Inter, system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Tabular numerals for every mono (data) figure — prices must not "dance" per tick. */
+.font-mono,
+code,
+kbd,
+samp {
+  font-variant-numeric: tabular-nums;
+}
+
+::selection {
+  background: rgba(79, 124, 255, 0.35);
+  color: #fff;
+}
+
+:focus-visible {
+  outline: 2px solid #4f7cff;
+  outline-offset: 2px;
+  border-radius: 4px;
 }
 
 /* subtle grid backdrop for the terminal feel */
@@ -18,6 +45,12 @@ body {
   background-size: 32px 32px;
 }
 
+/* fine dot pattern tile (designer asset) as a page backdrop layer */
+.bg-pattern {
+  background-image: url("/perpcast/bg-pattern.svg");
+  background-size: 96px 96px;
+}
+
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -26,6 +59,128 @@ body {
   background: #1c2330;
   border-radius: 4px;
 }
+::-webkit-scrollbar-thumb:hover {
+  background: #2a3347;
+}
 ::-webkit-scrollbar-track {
   background: transparent;
+}
+
+@layer components {
+  .card {
+    @apply rounded-xl border border-border bg-panel;
+  }
+  .card-hover {
+    @apply transition duration-200 ease-out hover:-translate-y-0.5 hover:border-accent/50;
+  }
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-white transition duration-150 ease-out hover:brightness-110 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40;
+  }
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-border bg-panel2 px-5 py-2.5 text-sm font-semibold text-slate-200 transition duration-150 ease-out hover:border-accent/50 hover:text-white focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40;
+  }
+  .btn-up {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-up/40 bg-up/15 px-4 py-2 text-sm font-semibold text-up transition duration-150 ease-out hover:bg-up/25 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40;
+  }
+  .btn-down {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-down/40 bg-down/15 px-4 py-2 text-sm font-semibold text-down transition duration-150 ease-out hover:bg-down/25 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40;
+  }
+  .badge {
+    @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded border px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wide;
+  }
+  .input {
+    @apply w-full rounded-lg border border-border bg-panel2 px-3 py-2 text-sm text-white transition placeholder:text-muted/70 focus:border-accent focus:outline-none;
+  }
+  .label {
+    @apply block text-xs font-medium text-muted;
+  }
+  /* Loading skeleton — DESIGN.md §5. Never a fake number, never $0.00. */
+  .skeleton {
+    @apply inline-block rounded bg-panel2;
+    background: linear-gradient(90deg, #11151d 25%, #1c2330 50%, #11151d 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.4s infinite linear;
+  }
+  .panel-glow {
+    box-shadow: 0 0 0 1px rgba(79, 124, 255, 0.35), 0 12px 40px rgba(0, 0, 0, 0.45);
+  }
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* One-shot hero entrance: fade + 8px rise, 300ms. */
+.hero-enter {
+  animation: fade-up 300ms ease-out both;
+}
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Pulsing live dot. */
+.live-dot {
+  animation: pulse-dot 1.6s ease-in-out infinite;
+}
+@keyframes pulse-dot {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.8);
+  }
+}
+
+/* Price tick flash (300ms, no bounce, no pop). */
+@keyframes tick-up {
+  0% {
+    color: #16c784;
+  }
+  100% {
+    color: inherit;
+  }
+}
+@keyframes tick-down {
+  0% {
+    color: #ea3943;
+  }
+  100% {
+    color: inherit;
+  }
+}
+.tick-up {
+  animation: tick-up 300ms ease-out;
+}
+.tick-down {
+  animation: tick-down 300ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .skeleton,
+  .live-dot {
+    animation: none !important;
+  }
 }
