@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   PredictionMarket,
   formatUsd,
@@ -44,6 +44,13 @@ export default function MarketDetail({ market, markPrice, markStatus, lastUpdate
   const { state, update } = useAppState();
   const [shares, setShares] = useState("10");
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  // timeLeft() depends on Date.now(): the static prerender (build time) and
+  // the client first render (view time) can fall in different hours — gate
+  // it on mount so hydration never sees a mismatch (React error #418).
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const positions = state.predictionPositions.filter((p) => p.marketId === market.id);
   const pool = useMemo(() => poolState(market, state.predictionPositions), [market, state.predictionPositions]);
@@ -117,7 +124,7 @@ export default function MarketDetail({ market, markPrice, markStatus, lastUpdate
             )}
             <span className="flex items-center gap-1 font-mono text-xs text-muted">
               <IconClock size={12} />
-              {timeLeft(market.expiry)}
+              {mounted ? timeLeft(market.expiry) : "…"}
             </span>
             <span className="font-mono text-xs text-muted">
               EXPIRES {new Date(market.expiry).toUTCString().slice(5, 16).toUpperCase()} · LMSR b={pool.b}

@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAppState } from "@/lib/useAppState";
@@ -57,6 +58,14 @@ function Ticker() {
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { state, hydrated } = useAppState();
+  // Gate the balance on post-mount render: the server renders the skeleton
+  // and the first client render must render the same, otherwise React
+  // throws hydration error #418 (module-level `hydrated` is already true
+  // on the client's first render, but false on the server).
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -108,7 +117,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             <div className="flex items-center gap-1.5 rounded-lg border border-border bg-panel2 px-2.5 py-1.5 font-mono text-sm">
               <IconWallet size={14} className="text-muted" />
               <span className="text-xs text-muted">BAL</span>
-              {hydrated ? (
+              {mounted && hydrated ? (
                 <span className="font-semibold text-up">{formatUsd(state.balance)}</span>
               ) : (
                 <Skeleton className="h-4 w-16" />

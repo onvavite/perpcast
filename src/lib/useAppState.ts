@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { AppState, defaultState, loadState, saveState } from "./storage";
 import { checkLiquidations } from "./trading";
 import { AssetSymbol } from "./markets";
@@ -63,11 +63,20 @@ export function setMarks(m: Partial<Record<AssetSymbol, number>>) {
 }
 
 export function useAppState() {
-  initStore();
+  // Hydration from localStorage happens in an effect, NOT during render:
+  // the server prerenders defaultState() and the first client render must
+  // render exactly the same, otherwise React throws hydration error #418.
+  // (The balance chip had exactly this bug: module-level `hydrated` was
+  // already true on the client's first render but false on the server.)
+  const [hydratedState, setHydratedState] = useState(hydrated);
+  useEffect(() => {
+    initStore();
+    setHydratedState(hydrated);
+  }, []);
   const s = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
   return {
     state: s,
     update: (fn: (prev: AppState) => AppState) => setState(fn),
-    hydrated,
+    hydrated: hydratedState,
   };
 }
